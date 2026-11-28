@@ -8,7 +8,7 @@
 | Data collection | None — progress is stored on the device only. App Privacy label: **Data Not Collected** |
 | Online play | Off until a grown-up allows it; can be switched off in Grown-ups' corner. Point it at your own server (see `/peer-server`) before release |
 | Microphone | Friendly explanation before iPadOS asks; permission strings are added automatically by `codemagic.yaml` |
-| Privacy policy URL | https://yongogn.github.io/Family-PK/quest-pk/privacy.html (update the contact line with your support email) |
+| Privacy policy URL | https://yongogn.github.io/Family-PK/quest-pk/privacy.html |
 | Works offline / not a web wrapper | All files are bundled with Capacitor (`webDir` = quest-pk), nothing is loaded from GitHub Pages |
 
 ## Build with Codemagic (no Mac needed)
@@ -32,12 +32,19 @@ adds the icon, permissions and version, signs it and uploads it to TestFlight.
 - The build appears in TestFlight; add yourself/family as testers, try it on the iPads, then submit for review.
 - Bump `APP_VERSION` in `codemagic.yaml` for each App Store version (1.0.0 → 1.0.1 …). Build numbers count up automatically.
 
+## App Store Connect details
+- Seller / studio: Sunnyloop Studio
+- Support email: support@sunnyloop.app
+- Support URL: https://yongogn.github.io/Family-PK/quest-pk/privacy.html (until sunnyloop.app has its own page)
+- Privacy policy URL: https://yongogn.github.io/Family-PK/quest-pk/privacy.html
+
 ## App Privacy answers (App Store Connect)
 - Do you collect data? **No.**
 - Tracking? **No.**
 
 ## Notes for the App Review team (paste into "Review notes")
-> Kinquest is a family learning game. All progress is stored locally; there are no accounts.
+> Kinquest is a family learning game by Sunnyloop Studio. All progress is stored locally; there are no accounts.
+> Contact: support@sunnyloop.app
 > Grown-up areas (Grown-ups' corner, online play, Plus, sharing) are protected by a parental gate: solve the
 > two-digit multiplication shown (e.g. 14 × 17 = 238) on the keypad.
 > Two-device play (Arcade → Duel Table) needs two devices with the app; one taps "Two iPads — start a table",
