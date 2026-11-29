@@ -1827,7 +1827,14 @@ const KEY='questpk_v1';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.profiles)S={profiles:[],cur:null};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const BOOT_T=(S&&S._t)||0;
+/* In the iPad app, progress is also kept in native storage (iOS app preferences):
+   it survives iOS clearing web storage and is included in the iPad's iCloud backup. */
+const NATIVE=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Preferences}catch(e){return null}};
+let _nTimer=null;
+function nativeFlush(){clearTimeout(_nTimer);_nTimer=null;const P=NATIVE();if(!P)return;try{P.set({key:KEY,value:JSON.stringify(S)}).catch(()=>{})}catch(e){}}
+function save(){S._t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(NATIVE()&&!_nTimer)_nTimer=setTimeout(nativeFlush,400)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -4022,7 +4029,7 @@ function home(){
    ${REMOTE_OK?`<section class="quest-remote"><span class="quest-remote-icon" aria-hidden="true">🌍</span><div class="quest-remote-copy"><strong>Same family. Anywhere in the world.</strong><p>Take on a far-away boss in a live PK battle.</p></div><button class="btn purple" onclick="joinScreen('')">Join a remote battle →</button></section>`:''}
    <div class="center homefoot">
      <button class="back" onclick="grownups()">👪 Grown-ups</button>
-     <button class="back" onclick="backupScreen()">💾 Save / restore</button>
+     <button class="back" onclick="parentGate(backupScreen,'Save or restore progress')">💾 Save / restore</button>
      <button class="back" onclick="seasonPicker()">${SEASON.icon} Theme</button>
      ${S.profiles.length&&backupNudge()?'<div class="small" style="color:#ffd27a;margin-top:8px">Tip: save a copy of progress before updating the app</div>':''}
      <div class="small" style="margin-top:14px;opacity:.85">Kinquest v${APP_VERSION} · ${APP_DATE} · <a href="#" onclick="event.preventDefault();whatsNew()">What's new</a> · ${window.Capacitor?'':`<a href="#" onclick="event.preventDefault();checkUpdate(true)">Check for updates</a>`}</div>
@@ -4944,9 +4951,10 @@ function gHoops(){
 }
 
 /* ============ VERSION ============ */
-const APP_VERSION='4.9.4';
+const APP_VERSION='4.9.5';
 const APP_DATE='29 Nov 2026';
 const CHANGES=[
+  ['4.9.5','Progress is now saved more safely in the iPad app. Save / restore sits behind the grown-up check.'],
   ['4.9.4','Added the support email: support@sunnyloop.app.'],
   ['4.9.3','Studio name updated to Sunnyloop Studio.'],
   ['4.9.2','Kinquest is now made by Sunnyloop Studio.'],
@@ -5025,11 +5033,11 @@ function backupScreen(){
   const code=backupCode(),kb=Math.round(code.length/1024*10)/10;
   setLayer(`<div class="modal" onclick="if(event.target===this)setLayer('')"><div class="card">
    <h2>💾 Save &amp; restore progress</h2>
-   <p class="muted">Progress is kept on this iPad. Save a copy before deleting the app icon, changing iPad, or clearing Safari — then paste it back here.</p>
+   <p class="muted">${window.Capacitor?"Progress is saved on this iPad and included in its iCloud backup. To move to another iPad, or before deleting the app, save a copy and paste it back here.":"Progress is kept on this iPad. Save a copy before deleting the app icon, changing iPad, or clearing Safari — then paste it back here."}</p>
    <label class="l">1 · Save a copy</label>
    <div class="row wrap">
      <button class="btn" onclick="copyCode()">📋 Copy progress code</button>
-     <a class="btn ghost" id="dl" download="quest-pk-progress-${today()}.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(code)}" style="text-decoration:none">⬇️ Save as file</a>
+     ${window.Capacitor&&navigator.share?`<button class="btn ghost" onclick="shareCode()">📤 Send to my phone</button>`:`<a class="btn ghost" id="dl" download="kinquest-progress-${today()}.txt" href="data:text/plain;charset=utf-8,${encodeURIComponent(code)}" style="text-decoration:none">⬇️ Save as file</a>`}
    </div>
    <p class="small muted">Paste the copied code into Notes or WhatsApp it to yourself (${kb} KB, ${S.profiles.length} player${S.profiles.length===1?'':'s'}).</p>
    <label class="l">2 · Restore from a copy</label>
@@ -5047,6 +5055,8 @@ function copyCode(){
   const code=backupCode();
   try{navigator.clipboard.writeText(code).then(()=>miniToast('✅ Copied — paste it into Notes'),()=>showCodeBox(code))}catch(e){showCodeBox(code)}
 }
+function shareCode(){S.lastBackup=today();S.lastBackupN=S.profiles.reduce((a,p)=>a+p.stats.answered,0);save();
+  navigator.share({title:'Kinquest progress '+today(),text:backupCode()}).catch(()=>{})}
 function showCodeBox(code){const t=$('#rc');if(t){t.value=code;t.select();miniToast('Select all & copy the code in the box')}}
 function restoreFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFrom(r.result);r.readAsText(f)}
 function restoreFrom(code){
@@ -6895,7 +6905,7 @@ function grownupsExtra(){const box=document.createElement('div');box.innerHTML=`
 function privacyPage(){app().innerHTML=`<div class="top"><button class="back" onclick="grownups()">‹</button><h1>Privacy</h1></div><div class="card" style="line-height:1.55">${PRIVACY_HTML}</div>`}
 const PRIVACY_HTML=`<h2>Kinquest privacy policy</h2><p class="small muted">Last updated 28 November 2026</p>
 <p><b>Kinquest is made for families by Sunnyloop Studio.</b> We don't collect, sell or share personal information, and there are no ads, no tracking and no accounts.</p>
-<h3>What stays on your device</h3><p>Player names, ages, school years, avatars, progress, stars, badges, wishes and settings are saved only in the app's storage on your device. We never receive them. You can save a copy or delete everything from the app (💾 Save / restore).</p>
+<h3>What stays on your device</h3><p>Player names, ages, school years, avatars, progress, stars, badges, wishes and settings are saved only in the app's storage on your device (and in your own device backup, if you use one). We never receive them. You can save a copy or delete everything from the app (💾 Save / restore).</p>
 <h3>Online play (optional)</h3><p>Two-device games and far-away Boss PK connect two devices directly. To find each other, the devices use a small matchmaking (signalling) server and standard connection helpers. Only a temporary room code, the players' first names and the game moves are exchanged, and only between the two devices. Nothing is stored. A grown-up must allow online play first, and can turn it off in Grown-ups' corner.</p>
 <h3>Microphone</h3><p>Speaking practice uses the microphone only while the child taps the 🎤 button. Speech checking uses the speech recognition built into the device's operating system. Recordings are not saved or sent to us.</p>
 <h3>Wishes to grown-ups</h3><p>Wishes stay in the app's Wish Inbox. A grown-up can choose to send one to their own phone using the device's share sheet.</p>
@@ -6997,6 +7007,14 @@ function checkJoinLink(){
   return false;
 }
 
+/* boot from the native copy if it is newer (e.g. iOS cleared web storage) */
+(function nativeBoot(){const P=NATIVE();if(!P)return;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&_nTimer)nativeFlush()});
+  window.addEventListener('pagehide',()=>{if(_nTimer)nativeFlush()});
+  try{P.get({key:KEY}).then(r=>{let d=null;try{d=r&&r.value?JSON.parse(r.value):null}catch(e){}
+    if(d&&Array.isArray(d.profiles)&&(d._t||0)>BOOT_T&&(d.profiles.length||!S.profiles.length)){S=d;S.profiles.forEach(migrate);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!document.querySelector('.modal'))home()}
+    else if(S.profiles.length&&(!d||(d._t||0)<BOOT_T))nativeFlush();
+  }).catch(()=>{})}catch(e){}})();
 applySeason();
 window.addEventListener('hashchange',checkJoinLink);
 if(!checkJoinLink())home();

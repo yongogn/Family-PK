@@ -5,7 +5,8 @@
   "description": "Capacitor wrapper that bundles quest-pk/ into the Kinquest iPad app",
   "dependencies": {
     "@capacitor/core": "^8.6.3",
-    "@capacitor/ios": "^8.6.3"
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
