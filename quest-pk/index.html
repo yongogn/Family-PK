@@ -273,6 +273,8 @@ body{color:var(--ink)}
 .avopt.on{border-color:var(--adult);background:#efeaff}
 .avopt.locked{opacity:.45}
 .avopt .lk{position:absolute;top:4px;right:6px}
+.avopt .soon{position:absolute;top:6px;left:6px;font-size:10px;font-weight:700;background:#ffc94a;color:#5a3b00;border-radius:999px;padding:1px 6px}
+.avopt.locked:has(.soon){opacity:.7}
 .swatch{width:54px;height:54px;border-radius:50%;display:block;border:4px solid #fff;box-shadow:0 0 0 2px #ddd}
 /* home */
 .hero{position:relative;padding:12px 0 4px}
@@ -3277,8 +3279,9 @@ if(IS_PHONE){
   const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){return ft.call(this,typeof t==='string'&&t.includes('iPad')?devWord(t):t,...a)};
   document.addEventListener('DOMContentLoaded',()=>fix(document.body));
 }
-/* Launch promotion: every Plus accessory is free for now (no purchase in the app yet) */
-const PLUS_PROMO=true;
+/* Kinquest Plus is not on sale yet: premium accessories show a "Coming soon" badge.
+   PLUS_PROMO=true would unlock them for everyone instead. */
+const PLUS_PROMO=false;
 function plusOn(){return !!(S.plus||PLUS_PROMO)}
 function accOK(k,id){return !!id&&(plusOn()||accFree(k,id))}
 function origAccLayers(a,sp){
@@ -3290,8 +3293,10 @@ function origAccLayers(a,sp){
 function plusSheet(){document.getElementById('kqsheet')?.remove();const el=document.createElement('div');el.id='kqsheet';el.className='modal';el.style.zIndex=9999;el.onclick=e=>{if(e.target===el)el.remove()};
   el.innerHTML=`<div class="card center pop" style="max-width:420px"><div style="font-size:54px">👑</div><h2>Kinquest Plus</h2>
    <p>Dress up your Original 3D companion with every hat, pair of glasses, cape, pet pal, background and magic effect.</p>
-   <p class="muted small">A one-time purchase in the App Store version. Items still unlock as you level up.</p>
-   <button class="btn block" onclick="buyPlus()">${window.KQ_IAP?'Unlock Plus':'Grown-ups: unlock (test version)'}</button><button class="btn ghost block" style="margin-top:8px" onclick="document.getElementById('kqsheet').remove()">Maybe later</button></div>`;
+   ${window.KQ_IAP?`<p class="muted small">A one-time purchase. Items still unlock as you level up.</p>
+   <button class="btn block" onclick="buyPlus()">Unlock Plus</button><button class="btn ghost block" style="margin-top:8px" onclick="document.getElementById('kqsheet').remove()">Maybe later</button>`
+   :`<p><b>✨ Coming soon!</b></p><p class="muted small">Keep questing: more hats, pets and effects unlock as you level up, and Kinquest Plus is on its way.</p>
+   <button class="btn block" onclick="document.getElementById('kqsheet').remove()">OK, keep playing!</button>`}</div>`;
   document.body.appendChild(el)}
 function buyPlus(){const done=()=>{S.plus=true;save();document.getElementById('kqsheet')?.remove();miniToast('👑 Plus unlocked — dress up time!');if(typeof E!=='undefined'&&E&&E.av)avatarEditor()};
   /* purchases always sit behind the grown-up gate (App Store Kids Category rule) */
@@ -3446,7 +3451,7 @@ function avatarEditor(){
   if(AVTAB==='sp')grid=AV_SPECIES.filter(([id])=>!collectible||COMPANION_CELLS[id]!==undefined).map(([id,lab,u])=>optBtn(a.sp===id,itemOpen(p,u),itemHow(u),`E.av.sp='${id}';avatarEditor()`,`${avatarSVG(Object.assign({},a,{sp:id,hat:'',face:'',neck:'',outfit:'',pet:'',bg:'',fx:''}),70)}<small>${lab.split(' ').slice(1).join(' ')}</small>`)).join('');
   else if(AVTAB==='col')grid=AV_COLORS.map(c=>optBtn(a.col===c,true,'',`E.av.col='${c}';avatarEditor()`,`<span class="swatch" style="background:${c}"></span>`)).join('');
   else if(orig)grid=AV_ITEMS[AVTAB].map(([id,lab,u])=>{const lv=itemOpen(p,u),paid=plusOn()||accFree(AVTAB,id);
-    if(lv&&!paid)return `<button class="avopt locked" onclick="plusSheet()">${prev({[AVTAB]:id})}<small>${lab}</small><span class="lk">👑</span></button>`;
+    if(lv&&!paid)return `<button class="avopt locked" onclick="plusSheet()">${prev({[AVTAB]:id})}<small>${lab}</small><span class="lk">👑</span>${window.KQ_IAP?'':'<span class="soon">Soon</span>'}</button>`;
     return optBtn((a[AVTAB]||'')===id,lv,itemHow(u),`E.av.${AVTAB}='${id}';avatarEditor()`,`${prev({[AVTAB]:id})}<small>${lab}</small>`)}).join('');
   else grid=AV_ITEMS[AVTAB].map(([id,lab,u])=>optBtn((a[AVTAB]||'')===id,itemOpen(p,u),itemHow(u),`E.av.${AVTAB}='${id}';avatarEditor()`,`${prev({[AVTAB]:id})}<small>${lab}</small>`)).join('');
   const total=AV_SPECIES.length+Object.values(AV_ITEMS).reduce((s,l)=>s+l.length,0);
@@ -4968,7 +4973,7 @@ function gHoops(){
 const APP_VERSION='4.9.6';
 const APP_DATE='23 Dec 2026';
 const CHANGES=[
-  ['4.9.6','Works on iPhone as well as iPad. Every Plus accessory is free during the launch promotion.'],
+  ['4.9.6','Works on iPhone as well as iPad. Kinquest Plus accessories are marked “Coming soon”.'],
   ['4.9.5','Progress is now saved more safely in the iPad app. Save / restore sits behind the grown-up check.'],
   ['4.9.4','Added the support email: support@sunnyloop.app.'],
   ['4.9.3','Studio name updated to Sunnyloop Studio.'],
@@ -6914,7 +6919,7 @@ function grownupsExtra(){const box=document.createElement('div');box.innerHTML=`
   <div class="card"><b>Online play</b>
     <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" ${S.netOff?'':'checked'} onchange="S.netOff=!this.checked;if(S.netOff)S.netOk=false;save()"> Allow two-iPad games and far-away Boss PK</label>
     <p class="small muted" style="margin:6px 0 0">${S.netOk?'Allowed on this iPad.':'Children will be asked to fetch a grown-up the first time.'} Only room codes, player names and game moves are sent, between the two devices.</p></div>
-  <div class="card"><b>Kinquest Plus</b><p class="small" style="margin:6px 0">${PLUS_PROMO?'🎉 Free during our launch promotion: every hat, cape, pet pal and effect for the Original 3D companions is unlocked.':S.plus?'👑 Plus is unlocked on this device.':'Not unlocked. Plus adds every accessory for the Original 3D companions.'}</p></div>
+  <div class="card"><b>Kinquest Plus</b><p class="small" style="margin:6px 0">${PLUS_PROMO?'🎉 Free during our launch promotion: every hat, cape, pet pal and effect for the Original 3D companions is unlocked.':S.plus?'👑 Plus is unlocked on this device.':window.KQ_IAP?'Not unlocked. Plus adds every accessory for the Original 3D companions.':'✨ Coming soon: every hat, cape, pet pal and effect for the Original 3D companions. Many items already unlock as your child levels up.'}</p></div>
   <div class="card"><b>Privacy</b><p class="small" style="margin:6px 0">All progress stays on this iPad. No accounts, no ads, no tracking, no data collected.</p><button class="btn ghost" onclick="privacyPage()">Read the privacy policy</button></div>`;
   app().appendChild(box);const h=app().querySelector('.top h1');if(h)h.textContent='👪 Grown-ups’ corner'}
 function privacyPage(){app().innerHTML=`<div class="top"><button class="back" onclick="grownups()">‹</button><h1>Privacy</h1></div><div class="card" style="line-height:1.55">${PRIVACY_HTML}</div>`}
