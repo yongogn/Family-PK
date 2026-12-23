@@ -1,10 +1,18 @@
-# Kinquest iPad app — Codemagic build recipe.
-# Press "Start new build" in Codemagic → it builds the iPad app from quest-pk/ and uploads it to TestFlight.
+# Kinquest iPhone + iPad app — Codemagic build recipe.
+# Builds start by themselves when a tag starting with "ios-" is pushed to GitHub (e.g. ios-1.0.0-b2),
+# or press "Start new build" in Codemagic. Each build goes to TestFlight.
 workflows:
   kinquest-ios:
-    name: Kinquest iPad → TestFlight
+    name: Kinquest iPhone + iPad → TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 45
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'ios-*'
+          include: true
+      cancel_previous_builds: true
     integrations:
       app_store_connect: Kinquest ASC            # the App Store Connect API key you add in Codemagic (same name)
     environment:
