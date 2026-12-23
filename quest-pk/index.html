@@ -3266,7 +3266,21 @@ const ORIG_CELLS={fox:0,cat:1,bear:2,bunny:3,panda:4,owl:5,penguin:6,dragon:7};
 const ORIG_ANCHOR={fox:[214,130,2.2,206,212],cat:[204,140,2.1,196,206],bear:[200,98,2.25,195,182],bunny:[194,160,2.1,194,228],panda:[222,128,2.3,200,192],owl:[210,180,2.1,206,248],penguin:[218,144,2.2,208,218],dragon:[222,130,1.8,214,226]};
 const ORIG_ACC=['hat','face','neck','pet','bg','fx'];
 function accFree(k,id){if(!id)return true;const l=AV_ITEMS[k]||[];return l.findIndex(i=>i[0]===id)<=1}
-function accOK(k,id){return !!id&&(S.plus||accFree(k,id))}
+/* On iPhone, say "device" wherever the text says iPad */
+const IS_PHONE=/iPhone|iPod/.test(navigator.userAgent)||(/Android/.test(navigator.userAgent)&&/Mobile/.test(navigator.userAgent));
+function devWord(t){return t.replace(/\biPads\b/g,'devices').replace(/\biPad's\b/g,"device's").replace(/\biPadOS\b/g,'iOS').replace(/\biPad\b/g,'device')}
+if(IS_PHONE){
+  const skip=t=>{const p=t.parentNode;return !p||p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.nodeName==='TEXTAREA'};
+  const fixT=t=>{if(skip(t)||!t.nodeValue.includes('iPad'))return;const v=devWord(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v};
+  const fix=n=>{if(n.nodeType===3)fixT(n);else if(n.nodeType===1&&n.nodeName!=='SCRIPT'&&n.nodeName!=='STYLE'){const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())fixT(t)}};
+  new MutationObserver(ms=>ms.forEach(m=>{m.addedNodes.forEach(fix);if(m.type==='characterData')fix(m.target)})).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+  const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...a){return ft.call(this,typeof t==='string'&&t.includes('iPad')?devWord(t):t,...a)};
+  document.addEventListener('DOMContentLoaded',()=>fix(document.body));
+}
+/* Launch promotion: every Plus accessory is free for now (no purchase in the app yet) */
+const PLUS_PROMO=true;
+function plusOn(){return !!(S.plus||PLUS_PROMO)}
+function accOK(k,id){return !!id&&(plusOn()||accFree(k,id))}
 function origAccLayers(a,sp){
   const g=k=>accOK(k,a[k])&&!(k==='hat'&&sp==='owl')?a[k]:'',has=ORIG_ACC.filter(g);if(!has.length)return null;const [ex,ey,sc,nx,ny]=ORIG_ANCHOR[sp];
   const base={render:'classic',sp:'fox',col:a.col,outfit:'',eye:'',mouth:'',_acc:true};
@@ -3431,7 +3445,7 @@ function avatarEditor(){
   let grid='';
   if(AVTAB==='sp')grid=AV_SPECIES.filter(([id])=>!collectible||COMPANION_CELLS[id]!==undefined).map(([id,lab,u])=>optBtn(a.sp===id,itemOpen(p,u),itemHow(u),`E.av.sp='${id}';avatarEditor()`,`${avatarSVG(Object.assign({},a,{sp:id,hat:'',face:'',neck:'',outfit:'',pet:'',bg:'',fx:''}),70)}<small>${lab.split(' ').slice(1).join(' ')}</small>`)).join('');
   else if(AVTAB==='col')grid=AV_COLORS.map(c=>optBtn(a.col===c,true,'',`E.av.col='${c}';avatarEditor()`,`<span class="swatch" style="background:${c}"></span>`)).join('');
-  else if(orig)grid=AV_ITEMS[AVTAB].map(([id,lab,u])=>{const lv=itemOpen(p,u),paid=S.plus||accFree(AVTAB,id);
+  else if(orig)grid=AV_ITEMS[AVTAB].map(([id,lab,u])=>{const lv=itemOpen(p,u),paid=plusOn()||accFree(AVTAB,id);
     if(lv&&!paid)return `<button class="avopt locked" onclick="plusSheet()">${prev({[AVTAB]:id})}<small>${lab}</small><span class="lk">👑</span></button>`;
     return optBtn((a[AVTAB]||'')===id,lv,itemHow(u),`E.av.${AVTAB}='${id}';avatarEditor()`,`${prev({[AVTAB]:id})}<small>${lab}</small>`)}).join('');
   else grid=AV_ITEMS[AVTAB].map(([id,lab,u])=>optBtn((a[AVTAB]||'')===id,itemOpen(p,u),itemHow(u),`E.av.${AVTAB}='${id}';avatarEditor()`,`${prev({[AVTAB]:id})}<small>${lab}</small>`)).join('');
@@ -4951,9 +4965,10 @@ function gHoops(){
 }
 
 /* ============ VERSION ============ */
-const APP_VERSION='4.9.5';
-const APP_DATE='29 Nov 2026';
+const APP_VERSION='4.9.6';
+const APP_DATE='23 Dec 2026';
 const CHANGES=[
+  ['4.9.6','Works on iPhone as well as iPad. Every Plus accessory is free during the launch promotion.'],
   ['4.9.5','Progress is now saved more safely in the iPad app. Save / restore sits behind the grown-up check.'],
   ['4.9.4','Added the support email: support@sunnyloop.app.'],
   ['4.9.3','Studio name updated to Sunnyloop Studio.'],
@@ -6305,7 +6320,7 @@ ARCADE_HELP.brawl=['◀ ▶ move, ⤒ jump. 👊 quick bop, 🦶 big kick, ✨ s
 /* ============ BADMINTON — 1v1 on the Duel Table (vs robot · one iPad · two iPads) ============ */
 const BD={CW:12,NET:6,NH:1.55,G:9,TO:11,CAP:15};
 function bdPlayer(id,side){return{id,side,x:side?BD.CW-2.2:2.2,y:0,vy:0,vx:0,face:side?-1:1,st:'idle',stT:0,hit:false}}
-function bdStart(mode,names){
+function bdStart(mode,names){if(typeof IS_PHONE!=='undefined'&&IS_PHONE&&innerHeight>innerWidth)setTimeout(()=>miniToast('📱 Turn your phone sideways for a bigger court'),600);
   const g=shell('bad','🏸 Badminton','');
   const fa=names.fa||BRAWL_ME,fb=names.fb||(mode==='robot'?pick(Object.keys(BRAWLERS).filter(k=>k!==fa)):BRAWL_P2);
   const R=g.bad={mode,names:[names.a||'Player 1',mode==='robot'?BRAWLERS[fb].name:(names.b||'Player 2')],ids:[fa,fb],p:[bdPlayer(fa,0),bdPlayer(fb,1)],
@@ -6899,7 +6914,7 @@ function grownupsExtra(){const box=document.createElement('div');box.innerHTML=`
   <div class="card"><b>Online play</b>
     <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" ${S.netOff?'':'checked'} onchange="S.netOff=!this.checked;if(S.netOff)S.netOk=false;save()"> Allow two-iPad games and far-away Boss PK</label>
     <p class="small muted" style="margin:6px 0 0">${S.netOk?'Allowed on this iPad.':'Children will be asked to fetch a grown-up the first time.'} Only room codes, player names and game moves are sent, between the two devices.</p></div>
-  <div class="card"><b>Kinquest Plus</b><p class="small" style="margin:6px 0">${S.plus?'👑 Plus is unlocked on this iPad.':'Not unlocked. Plus adds every accessory for the Original 3D companions.'}</p></div>
+  <div class="card"><b>Kinquest Plus</b><p class="small" style="margin:6px 0">${PLUS_PROMO?'🎉 Free during our launch promotion: every hat, cape, pet pal and effect for the Original 3D companions is unlocked.':S.plus?'👑 Plus is unlocked on this device.':'Not unlocked. Plus adds every accessory for the Original 3D companions.'}</p></div>
   <div class="card"><b>Privacy</b><p class="small" style="margin:6px 0">All progress stays on this iPad. No accounts, no ads, no tracking, no data collected.</p><button class="btn ghost" onclick="privacyPage()">Read the privacy policy</button></div>`;
   app().appendChild(box);const h=app().querySelector('.top h1');if(h)h.textContent='👪 Grown-ups’ corner'}
 function privacyPage(){app().innerHTML=`<div class="top"><button class="back" onclick="grownups()">‹</button><h1>Privacy</h1></div><div class="card" style="line-height:1.55">${PRIVACY_HTML}</div>`}

@@ -34,10 +34,10 @@ workflows:
           mkdir -p resources
           cp ../quest-pk/icon-1024.png resources/icon.png
           npx @capacitor/assets generate --ios --assetPath resources --splashBackgroundColor "#ffc94a" --splashBackgroundColorDark "#ff7a59"
-      - name: iPad only, permissions, version and build number
+      - name: iPhone + iPad, permissions, version and build number
         script: |
           cd appstore/ios/App
-          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 2;/g' App.xcodeproj/project.pbxproj
+          sed -i '' 's/TARGETED_DEVICE_FAMILY = [^;]*;/TARGETED_DEVICE_FAMILY = "1,2";/g' App.xcodeproj/project.pbxproj
           sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $APP_VERSION;/g" App.xcodeproj/project.pbxproj
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
           NEXT=$((LATEST + 1))
