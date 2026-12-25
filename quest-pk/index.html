@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Kinquest 亲子闯关</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -643,6 +643,14 @@ body:has(.arcade-page){height:auto;min-height:100vh}@media(max-width:480px){.arc
 .pg-v{font-size:30px;font-weight:800;letter-spacing:4px;min-height:44px;border-bottom:3px solid #c7d2fe;margin:0 auto 10px;width:150px}
 .pg-pad{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.pg-pad button{font-size:22px}.pg-pad .chk{background:#22c55e;color:#fff}
 .card.shake{animation:xnshake .35s}
+
+/* iPhone notch / Dynamic Island: keep top buttons below the status bar (env() is 0 on devices without one) */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--apt:max(16px,calc(var(--sat) + 8px))}
+#app,#app:has(.arcade-page){padding-top:var(--apt)!important}
+.stickyhead{margin-top:calc(-1 * var(--apt))!important;padding-top:calc(var(--sat) + 10px)!important}
+.arena{padding-top:var(--sat);padding-bottom:var(--sab)}
+.gbar{padding-top:max(14px,calc(var(--sat) + 6px))!important}
+.modal,.soon-sheet{padding-top:max(16px,var(--sat))}
 </style>
 </head>
 <body>
@@ -4970,9 +4978,10 @@ function gHoops(){
 }
 
 /* ============ VERSION ============ */
-const APP_VERSION='4.9.6';
-const APP_DATE='23 Dec 2026';
+const APP_VERSION='4.9.7';
+const APP_DATE='26 Dec 2026';
 const CHANGES=[
+  ['4.9.7','iPhone: the top buttons no longer hide behind the clock and Dynamic Island.'],
   ['4.9.6','Works on iPhone as well as iPad. Kinquest Plus accessories are marked “Coming soon”.'],
   ['4.9.5','Progress is now saved more safely in the iPad app. Save / restore sits behind the grown-up check.'],
   ['4.9.4','Added the support email: support@sunnyloop.app.'],
