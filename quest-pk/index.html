@@ -651,6 +651,27 @@ body:has(.arcade-page){height:auto;min-height:100vh}@media(max-width:480px){.arc
 .arena{padding-top:var(--sat);padding-bottom:var(--sab)}
 .gbar{padding-top:max(14px,calc(var(--sat) + 6px))!important}
 .modal,.soon-sheet{padding-top:max(16px,var(--sat))}
+
+/* How to play guide */
+.guide{position:fixed;inset:0;z-index:9000;background:rgba(10,8,40,.72);display:flex;align-items:center;justify-content:center;padding:max(16px,var(--sat)) 16px max(16px,var(--sab))}
+.guide .gcard{background:#fffdf7;color:#2a245c;border-radius:28px;width:min(440px,100%);max-height:100%;overflow:auto;padding:26px 24px 20px;box-shadow:0 30px 80px -20px #000a;text-align:center;position:relative;animation:gIn .3s ease-out}
+@keyframes gIn{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.guide .gx{position:absolute;top:12px;right:12px;border:0;background:#efeaff;color:#5b4bb7;border-radius:999px;font:600 14px Fredoka,sans-serif;padding:8px 14px;cursor:pointer}
+.guide .gstep{font:600 12px Fredoka,sans-serif;letter-spacing:1.6px;color:#8a7fc9;text-transform:uppercase;margin-top:4px}
+.guide .gpic{font-size:68px;line-height:1;margin:14px 0 6px}
+.guide h2{font:700 26px/1.15 Fredoka,sans-serif;margin:6px 0 10px}
+.guide p{font:400 16.5px/1.45 Fredoka,sans-serif;color:#4a4378;margin:0 0 8px}
+.guide ul{list-style:none;padding:0;margin:10px 0 4px;text-align:left}
+.guide li{font:400 15.5px/1.4 Fredoka,sans-serif;color:#3d3670;background:#f4f0ff;border-radius:14px;padding:10px 12px;margin:7px 0;display:flex;gap:10px;align-items:flex-start}
+.guide li b{font-weight:600;color:#2a245c}
+.guide li span:first-child{font-size:20px;line-height:1.1}
+.guide .gdots{display:flex;gap:7px;justify-content:center;margin:16px 0 14px}
+.guide .gdots i{width:8px;height:8px;border-radius:9px;background:#d9d2f5}.guide .gdots i.on{width:22px;background:#6b55d6}
+.guide .gnav{display:flex;gap:10px}
+.guide .gnav button{flex:1;border:0;border-radius:16px;font:600 17px Fredoka,sans-serif;padding:14px;cursor:pointer}
+.guide .gback{background:#efeaff;color:#5b4bb7}.guide .gnext{background:#6b55d6;color:#fff;box-shadow:0 5px 0 #4a39a8}
+.howto-pill{display:flex;align-items:center;gap:10px;margin:14px auto 4px;border:1px solid #ffffff2e;background:#ffffff14;color:#fff;border-radius:999px;padding:10px 18px;font:500 15px Fredoka,sans-serif;cursor:pointer}
+.howto-pill b{color:#ffdc83;font-weight:600}
 </style>
 </head>
 <body>
@@ -2311,7 +2332,7 @@ function map(){if(Q&&!Q.dead)killQuiz();
        </div>`}).join('')}
    </div></div>
    <div class="mapfoot"><span>${st.icon} ${st.subj} · 3 chapters · Bosses: grown-ups or 🤖 Robo-Boss</span>
-   <button class="linkbtn" onclick="toggleUnlock()">${p.unlockAll?'🔓 Parent: re-lock':'🔑 Parent: unlock all'}</button></div>`;
+   <button class="linkbtn" onclick="guide(2)">❓ How to play</button><button class="linkbtn" onclick="toggleUnlock()">${p.unlockAll?'🔓 Parent: re-lock':'🔑 Parent: unlock all'}</button></div>`;
   const target=document.getElementById('node'+(nextI>=0?nextI:nodes.length-1));
   if(target)setTimeout(()=>{const r=target.getBoundingClientRect();window.scrollTo({top:window.scrollY+r.top-window.innerHeight/2+60})},30);
 }
@@ -4021,9 +4042,28 @@ function endBoss(result){
 
 /* ============ HOME ============ */
 const MASCOT={sp:'owl',col:'#a78bfa',eye:'sparkle',mouth:'grin',hat:'wizard',face:'',neck:''};
+
+/* ============ HOW TO PLAY GUIDE ============ */
+const GUIDE=[
+ {pic:'👋',t:'Welcome to Kinquest!',p:'Learn a little, play a little, together. Here is how it works in 1 minute.'},
+ {pic:'🧒',t:'Add your players',p:'Each child gets their own player. Questions adjust to their level as they play.',li:[['👦','<b>Children</b> play quests and collect stars.'],['🦹','<b>Grown-ups</b> join as Bosses for family battles.']]},
+ {pic:'🗺️',t:'Follow the map',p:'Pick a subject, then tap the glowing stop on the path.',li:[['📝','A round is a few quick questions. Earn up to <b>3 ⭐</b>.'],['🧙','Finish a chapter with the <b>Wizard\'s Test</b>.'],['✏️','Use the <b>paper</b> to work things out. Tap 🔊 to hear the question.']]},
+ {pic:'⚔️',t:'Boss PK: kids vs grown-ups',p:'One device, split screen. Child at the bottom, grown-up at the top.',li:[['⭐','Each right answer pulls the star your way.'],['🥶','A wrong answer freezes you for a moment.'],['😤','Grown-ups get harder questions, so it\'s fair!']]},
+ {pic:'🎮',t:'Learn first, then play',p:'Every ⭐ you earn gives you a 🪙 coin.',li:[['🕹️','Spend coins on mini-games in <b>Arcade Island</b>.'],['📚','After a few games, do another learning round to unlock more.']]},
+ {pic:'🎁',t:'Treasure and wishes',p:'Good work earns chests full of surprises.',li:[['🎟️','Chests hold stamps, arcade tickets and <b>Wish Pearls</b>.'],['🐉','Collect 7 pearls to send a wish to your grown-ups. They decide!']]},
+ {pic:'👪',t:'For grown-ups',p:'Settings, wishes and Save / restore sit behind a quick grown-up check.',li:[['🔒','No ads, no tracking, no accounts. Progress stays on this device.'],['❓','Open this guide any time from <b>How to play</b>.']],last:true}];
+function guide(i){i=i||0;document.getElementById('guide')?.remove();const g=GUIDE[i],el=document.createElement('div');el.id='guide';el.className='guide';
+ el.innerHTML=`<div class="gcard" role="dialog" aria-label="How to play"><button class="gx" onclick="guideDone()">Skip</button>
+  <div class="gstep">How to play · ${i+1} of ${GUIDE.length}</div><div class="gpic">${g.pic}</div><h2>${g.t}</h2><p>${g.p}</p>
+  ${g.li?`<ul>${g.li.map(x=>`<li><span>${x[0]}</span><span>${x[1]}</span></li>`).join('')}</ul>`:''}
+  <div class="gdots">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+  <div class="gnav">${i?`<button class="gback" onclick="guide(${i-1})">‹ Back</button>`:''}<button class="gnext" onclick="${g.last?'guideDone()':`guide(${i+1})`}">${g.last?'Let\'s play! 🚀':'Next ›'}</button></div></div>`;
+ el.addEventListener('click',e=>{if(e.target===el)guideDone()});document.body.appendChild(el)}
+function guideDone(){document.getElementById('guide')?.remove();if(!S.guideSeen){S.guideSeen=1;save()}}
 function home(){
   stopBoss();stopGame();if(RM.role)rmClose();
   const kids=S.profiles.filter(p=>p.kind==='kid'),ads=S.profiles.filter(p=>p.kind==='adult');
+  if(!S.guideSeen&&!window.__guideAuto){window.__guideAuto=1;setTimeout(()=>{if(!S.guideSeen&&!document.getElementById('guide'))guide(0)},700)}
   const mascotHat=SEASON.id==='spooky'?'witch':SEASON.id==='winter'?'santa':SEASON.id==='lny'?'lantern':'wizard';
   const card=p=>{
     if(p.kind==='kid'){const la=learningAge(p),lv=levelOf(p);
@@ -4045,6 +4085,7 @@ function home(){
      <div class="quest-hero-copy"><div class="quest-eyebrow">The family learning adventure</div><h1>Small quests.<br><span>Legendary moments.</span></h1><p>Build your brain. Challenge your family.<br>Your next adventure starts here.</p><div class="quest-subjects"><span>＋ Maths</span><span>Aa English</span><span>文 Chinese</span><span>✦ Boss battles</span></div></div>
      <div class="quest-scene" aria-hidden="true">${avatarSVG(Object.assign({},MASCOT,{hat:mascotHat}),190)}<span class="quest-star a">✦</span><span class="quest-star b">✧</span><span class="quest-star c">✦</span><span class="quest-mascot-label">Your quest companion</span></div>
    </section>
+   <button class="howto-pill" onclick="guide(0)">❓ New here? <b>How to play</b> · 1 min</button>
    <div class="sect"><span>Choose your adventurer</span><span class="quest-count">${kids.length} player${kids.length===1?'':'s'}</span></div>
    <p class="quest-section-note">${kids.length?'Pick a player to continue the journey.':'Every great quest starts with you. Create your first player to begin.'}</p>
    <div class="players">${kids.map(card).join('')}<button class="pcard add" onclick="editProfile(null,'kid')"><span class="quest-add-icon" aria-hidden="true">＋</span>Add player<small>A new adventure awaits</small></button></div>
@@ -4055,6 +4096,7 @@ function home(){
    ${soonHome()}
    ${REMOTE_OK?`<section class="quest-remote"><span class="quest-remote-icon" aria-hidden="true">🌍</span><div class="quest-remote-copy"><strong>Same family. Anywhere in the world.</strong><p>Take on a far-away boss in a live PK battle.</p></div><button class="btn purple" onclick="joinScreen('')">Join a remote battle →</button></section>`:''}
    <div class="center homefoot">
+     <button class="back" onclick="guide(0)">❓ How to play</button>
      <button class="back" onclick="grownups()">👪 Grown-ups</button>
      <button class="back" onclick="parentGate(backupScreen,'Save or restore progress')">💾 Save / restore</button>
      <button class="back" onclick="seasonPicker()">${SEASON.icon} Theme</button>
@@ -4978,9 +5020,10 @@ function gHoops(){
 }
 
 /* ============ VERSION ============ */
-const APP_VERSION='4.9.7';
-const APP_DATE='26 Dec 2026';
+const APP_VERSION='4.9.8';
+const APP_DATE='31 Dec 2026';
 const CHANGES=[
+  ['4.9.8','New “How to play” guide: shows once for new families, and any time from the home screen or the map.'],
   ['4.9.7','iPhone: the top buttons no longer hide behind the clock and Dynamic Island.'],
   ['4.9.6','Works on iPhone as well as iPad. Kinquest Plus accessories are marked “Coming soon”.'],
   ['4.9.5','Progress is now saved more safely in the iPad app. Save / restore sits behind the grown-up check.'],
